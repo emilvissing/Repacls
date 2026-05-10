@@ -10,6 +10,7 @@
 #include <vector>
 #include <queue>
 #include <map>
+#include <algorithm>
 
 typedef struct ObjectEntry
 {

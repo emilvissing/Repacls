@@ -17,7 +17,7 @@ OperationGrantDenyPerms::OperationGrantDenyPerms(std::queue<std::wstring>& oArgL
 	// store off variables for reporting later
 	sIdentity = sSubArgs.at(0);
 	sPerms = sSubArgs.at(1);
-	
+
 	// constructor extract the list of perm strings
 	ConvertToUpper(sPerms);
 	std::vector<std::wstring> aPermList;
@@ -37,6 +37,8 @@ OperationGrantDenyPerms::OperationGrantDenyPerms(std::queue<std::wstring>& oArgL
 	// populate default values
 	tEa.grfAccessMode = (_wcsicmp(sCommand.c_str(), GetCommandAdd().c_str()) == 0) ? GRANT_ACCESS : DENY_ACCESS;
 	tEa.grfInheritance = NO_INHERITANCE;
+    // Default to setting complete inheritance; callers can modify as needed
+	//tEa.grfInheritance = OBJECT_INHERIT_ACE | CONTAINER_INHERIT_ACE;
 	tEa.grfAccessPermissions = 0;
 	tEa.Trustee.MultipleTrusteeOperation = NO_MULTIPLE_TRUSTEE;
 	tEa.Trustee.pMultipleTrustee = nullptr;
@@ -47,13 +49,13 @@ OperationGrantDenyPerms::OperationGrantDenyPerms(std::queue<std::wstring>& oArgL
 	tEa.Trustee.ptstrName = (LPWCH) GetSidFromName(sIdentity);
 	if (tEa.Trustee.ptstrName == nullptr)
 	{
-		wprintf(L"ERROR: Invalid account '%s' specified for parameter '%s'.\n", 
+		wprintf(L"ERROR: Invalid account '%s' specified for parameter '%s'.\n",
 			sIdentity.c_str(), GetCommandAdd().c_str());
 		std::exit(-1);
 	}
 
 	// list for easily parsing icacls permissions access syntax
-	const std::map<const std::wstring, DWORD> aPermsMap = 
+	const std::map<const std::wstring, DWORD> aPermsMap =
 	{
 		/* combo perms */
 		{ L"N", 0 },
@@ -92,8 +94,8 @@ OperationGrantDenyPerms::OperationGrantDenyPerms(std::queue<std::wstring>& oArgL
 	{
 		{ L"OI", OBJECT_INHERIT_ACE },
 		{ L"CI", CONTAINER_INHERIT_ACE },
-		{ L"IO", NO_PROPAGATE_INHERIT_ACE },
-		{ L"NP", INHERIT_ONLY_ACE }
+		{ L"NP", NO_PROPAGATE_INHERIT_ACE },
+		{ L"IO", INHERIT_ONLY_ACE }
 	};
 
 	// decode the permissions string to their binary values
@@ -108,7 +110,7 @@ OperationGrantDenyPerms::OperationGrantDenyPerms(std::queue<std::wstring>& oArgL
 			std::exit(-1);
 		}
 	}
-	
+
 	// do a reverse lookup on the name for info messages
 	sIdentity = GetNameFromSidEx((PSID)tEa.Trustee.ptstrName);
 
@@ -142,7 +144,7 @@ bool OperationGrantDenyPerms::ProcessAclAction(const WCHAR* const sSdPart, Objec
 			if (tAceDacl->Mask != tEa.grfAccessPermissions) continue;
 
 			// skip this ace inheritance mask is not the same except if it is inherited
-			if ((tAceDacl->AceFlags & ((DWORD) ~INHERITED_ACE)) != 
+			if ((tAceDacl->AceFlags & ((DWORD) ~INHERITED_ACE)) !=
 				(tEa.grfInheritance & iObjectTypeMask)) continue;
 
 			// if we got this far, it means we have a duplicate ace so just skip it
@@ -180,7 +182,7 @@ bool OperationGrantDenyPerms::ProcessAclAction(const WCHAR* const sSdPart, Objec
 	bAclReplacement = true;
 
 	// flag to commit tag and cleanup dacl
-	InputOutput::AddInfo(((tEa.grfAccessMode == GRANT_ACCESS) ? L"Granting '" : L"Denying '") 
+	InputOutput::AddInfo(((tEa.grfAccessMode == GRANT_ACCESS) ? L"Granting '" : L"Denying '")
 		+ sIdentity + L"' with perms '" + sPerms + L"'", sSdPart);
 	return true;
 }

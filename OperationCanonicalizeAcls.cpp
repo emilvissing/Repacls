@@ -2,6 +2,7 @@
 #include "OperationCheckCanonical.h"
 #include "DriverKitPartial.h"
 #include "InputOutput.h"
+#include <vector>
 
 ClassFactory<OperationCanonicalizeAcls> OperationCanonicalizeAcls::RegisteredFactory(GetCommand());
 
@@ -20,7 +21,7 @@ bool OperationCanonicalizeAcls::ProcessAclAction(const WCHAR * const sSdPart, Ob
 	if (OperationCheckCanonical::IsAclCanonical(tCurrentAcl))
 	{
 		return false;
-	}	
+	}
 
 	BYTE tNewAclBuffer[MAXWORD];
 	PACE_ACCESS_HEADER tNewAce = (PACE_ACCESS_HEADER) &tNewAclBuffer;
@@ -37,7 +38,7 @@ bool OperationCanonicalizeAcls::ProcessAclAction(const WCHAR * const sSdPart, Ob
 			}
 		}
 	}
-	
+
 	// recopy the updated list back into the original dacl memory space
 	memcpy(FirstAce(tCurrentAcl), &tNewAclBuffer, (PBYTE) tNewAce - (PBYTE) &tNewAclBuffer);
 	InputOutput::AddInfo(L"Access control list was canonicalized", sSdPart);

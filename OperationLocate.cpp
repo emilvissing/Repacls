@@ -20,12 +20,12 @@ OperationLocate::OperationLocate(std::queue<std::wstring> & oArgList, const std:
 		FILE_SHARE_READ, nullptr, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
 
 	// see if names could be resolved
-	if (hFile == INVALID_HANDLE_VALUE)
-	{
-		// complain
+    if (hFile == INVALID_HANDLE_VALUE)
+    {
+        // complain
 		wprintf(L"ERROR: Could not create file '%s' specified for parameter '%s'.\n", sReportFile.at(0).c_str(), GetCommand().c_str());
 		std::exit(-1);
-	}
+    }
 
 	// register the file handle
 	hReportFile = RegisterFileHandle(hFile, GetCommand());
@@ -36,20 +36,20 @@ OperationLocate::OperationLocate(std::queue<std::wstring> & oArgList, const std:
 		// write out the file type marker
 		constexpr BYTE hHeader[] = { 0xEF,0xBB,0xBF };
 		DWORD iBytes = 0;
-		if (WriteFile(hFile, &hHeader, _countof(hHeader), &iBytes, nullptr) == 0)
-		{
+        if (WriteFile(hFile, &hHeader, _countof(hHeader), &iBytes, nullptr) == 0)
+        {
 			wprintf(L"ERROR: Could not write out file type marker '%s'.\n", GetCommand().c_str());
 			std::exit(-1);
-		}
+        }
 
 		// write out the header
 		const std::wstring sToWrite = std::wstring(L"") + Q(L"Path") + L"," + Q(L"Creation Time") + L"," +
 			Q(L"Modified Time") + L"," + Q(L"Size") + L"," + Q(L"Attributes") + L"," + Q(L"Object Type") + L"\r\n";
-		if (WriteToFile(sToWrite, hReportFile) == 0)
-		{
+        if (WriteToFile(sToWrite, hReportFile) == 0)
+        {
 			wprintf(L"ERROR: Could not write header to report file for parameter '%s'.\n", GetCommand().c_str());
 			std::exit(-1);
-		}
+        }
 	}
 
 	// only flag this to apply to the core object with the file name
@@ -60,11 +60,11 @@ OperationLocate::OperationLocate(std::queue<std::wstring> & oArgList, const std:
 	{
 		tRegex = std::wregex(sMatchAndArgs.at(0), std::wregex::icase | std::wregex::optimize);
 	}
-	catch (const std::regex_error &)
-	{
+    catch (const std::regex_error &)
+    {
 		wprintf(L"ERROR: Invalid regular expression '%s' specified for parameter '%s'.\n", sMatchAndArgs.at(0).c_str(), GetCommand().c_str());
 		std::exit(-1);
-	}
+    }
 }
 
 void OperationLocate::ProcessObjectAction(ObjectEntry & tObjectEntry)

@@ -47,7 +47,7 @@ OperationLocateHash::OperationLocateHash(std::queue<std::wstring> & oArgList, co
 
 		// write out the header
 		const std::wstring sToWrite = std::wstring(L"") + Q(L"Path") + L"," + Q(L"Creation Time") + L"," +
-			Q(L"Modified Time") + L"," + Q(L"Size") + L"," + Q(L"Attributes") + L"," + 
+			Q(L"Modified Time") + L"," + Q(L"Size") + L"," + Q(L"Attributes") + L"," +
 			Q(L"Hash") + L"\r\n";
 		if (WriteToFile(sToWrite, hReportFile) == 0)
 		{
@@ -104,21 +104,21 @@ void OperationLocateHash::ProcessObjectAction(ObjectEntry & tObjectEntry)
 	static constexpr size_t iFileBuffer = 2ull * 1024ull * 1024ull;
 	thread_local BCRYPT_HASH_HANDLE HashHandle = nullptr;
 	thread_local PBYTE Hash = nullptr;
-	thread_local PBYTE FileBuffer = nullptr; 
+	thread_local PBYTE FileBuffer = nullptr;
 	thread_local DWORD HashLength = 0;
 	if (Hash == nullptr)
 	{
 		BCRYPT_ALG_HANDLE AlgHandle = nullptr;
 		DWORD ResultLength = 0;
-		if (BCryptOpenAlgorithmProvider(&AlgHandle, BCRYPT_SHA256_ALGORITHM, nullptr, BCRYPT_HASH_REUSABLE_FLAG) != 0 ||
-			BCryptGetProperty(AlgHandle, BCRYPT_HASH_LENGTH, (PBYTE) &HashLength, sizeof(HashLength), &ResultLength, 0) != 0 ||
-			BCryptCreateHash(AlgHandle, &HashHandle, nullptr, 0, nullptr, 0, BCRYPT_HASH_REUSABLE_FLAG) != 0 ||
-			(Hash = (PBYTE) malloc(HashLength)) == nullptr ||
-			(FileBuffer = (PBYTE) malloc(iFileBuffer)) == nullptr)
-		{
+        if (BCryptOpenAlgorithmProvider(&AlgHandle, BCRYPT_SHA256_ALGORITHM, nullptr, BCRYPT_HASH_REUSABLE_FLAG) != 0 ||
+            BCryptGetProperty(AlgHandle, BCRYPT_HASH_LENGTH, (PBYTE) &HashLength, sizeof(HashLength), &ResultLength, 0) != 0 ||
+            BCryptCreateHash(AlgHandle, &HashHandle, nullptr, 0, nullptr, 0, BCRYPT_HASH_REUSABLE_FLAG) != 0 ||
+            (Hash = (PBYTE) malloc(HashLength)) == nullptr ||
+            (FileBuffer = (PBYTE) malloc(iFileBuffer)) == nullptr)
+        {
 			wprintf(L"ERROR: Could not setup hashing environment.\n");
 			std::exit(-1);
-		}
+        }
 	}
 
 	HANDLE hFile = CreateFile(tObjectEntry.Name.c_str(), GENERIC_READ, FILE_SHARE_READ,
@@ -140,13 +140,13 @@ void OperationLocateHash::ProcessObjectAction(ObjectEntry & tObjectEntry)
 
 	// done reading data
 	CloseHandle(hFile);
-	
+
 	// complete hash data
-	if (BCryptFinishHash(HashHandle, Hash, HashLength, 0) != 0)
-	{
-		InputOutput::AddError(L"Could not finalize file data for hashing.");
+    if (BCryptFinishHash(HashHandle, Hash, HashLength, 0) != 0)
+    {
+        InputOutput::AddError(L"Could not finalize file data for hashing.");
 		std::exit(-1);
-	}
+    }
 
 	// file read failed
 	if (iHashResult != 0 || iReadResult == 0)
@@ -164,7 +164,7 @@ void OperationLocateHash::ProcessObjectAction(ObjectEntry & tObjectEntry)
 	// convert to base64
 	WCHAR sHash[HASH_IN_HEXCHARS + 1] = L"";
 	DWORD iHashStringLength = HASH_IN_HEXCHARS + 1;
-	CryptBinaryToStringW(Hash, HashLength, CRYPT_STRING_HEXRAW | CRYPT_STRING_NOCRLF, 
+	CryptBinaryToStringW(Hash, HashLength, CRYPT_STRING_HEXRAW | CRYPT_STRING_NOCRLF,
 		sHash, &iHashStringLength);
 
 	// get common file attributes
@@ -175,7 +175,7 @@ void OperationLocateHash::ProcessObjectAction(ObjectEntry & tObjectEntry)
 
 	// write output to file
 	const std::wstring sToWrite = std::wstring(L"") + Q(tObjectEntry.Name) + L"," +
-		Q(sCreationTime) + L"," + Q(sModifiedTime) + L"," + 
+		Q(sCreationTime) + L"," + Q(sModifiedTime) + L"," +
 		Q(sSize) + L"," + Q(sAttributes) + L"," + Q(sHash) + L"," + L"\r\n";
 	if (WriteToFile(sToWrite, hReportFile) == 0)
 	{

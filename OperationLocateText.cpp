@@ -61,7 +61,7 @@ OperationLocateText::OperationLocateText(std::queue<std::wstring> & oArgList, co
 	// record specific s if specified
 	if (sMatchAndArgs.size() > 1)
 	{
-		// convert the sha1 string from hex to binary 
+		// convert the sha1 string from hex to binary
 		/*
 		aHashToMatch = new BYTE[HASH_IN_BYTES];
 		DWORD iBytesRead = HASH_IN_BYTES;
@@ -93,7 +93,7 @@ void OperationLocateText::ProcessObjectAction(ObjectEntry & tObjectEntry)
 	static constexpr size_t iFileBuffer = 2 * 1024 * 1024;
 	__declspec(thread) static BCRYPT_HASH_HANDLE HashHandle = NULL;
 	__declspec(thread) static PBYTE Hash = nullptr;
-	__declspec(thread) static PBYTE FileBuffer = nullptr; 
+	__declspec(thread) static PBYTE FileBuffer = nullptr;
 	__declspec(thread) static DWORD HashLength = 0;
 	if (Hash == nullptr)
 	{
@@ -129,13 +129,13 @@ void OperationLocateText::ProcessObjectAction(ObjectEntry & tObjectEntry)
 
 	// done reading data
 	CloseHandle(hFile);
-	
+
 	// complete hash data
-	if (BCryptFinishHash(HashHandle, Hash, HashLength, 0) != 0)
-	{
-		InputOutput::AddError(L"Could not finalize file data.");
+    if (BCryptFinishHash(HashHandle, Hash, HashLength, 0) != 0)
+    {
+        InputOutput::AddError(L"Could not finalize file data.");
 		exit(-1);
-	}
+    }
 
 	// file read failed
 	if (iHashResult != 0 || iReadResult == 0)
@@ -153,7 +153,7 @@ void OperationLocateText::ProcessObjectAction(ObjectEntry & tObjectEntry)
 	// convert to base64
 	WCHAR sHash[HASH_IN_HEXCHARS + 1] = L"";
 	DWORD iHashStringLength = HASH_IN_HEXCHARS + 1;
-	CryptBinaryToStringW(Hash, HashLength, CRYPT_STRING_HEXRAW | CRYPT_STRING_NOCRLF, 
+	CryptBinaryToStringW(Hash, HashLength, CRYPT_STRING_HEXRAW | CRYPT_STRING_NOCRLF,
 		sHash, &iHashStringLength);
 
 	// get common file attributes
@@ -162,12 +162,12 @@ void OperationLocateText::ProcessObjectAction(ObjectEntry & tObjectEntry)
 	const std::wstring sModifiedTime = FileTimeToString(tObjectEntry.ModifiedTime);
 	const std::wstring sCreationTime = FileTimeToString(tObjectEntry.CreationTime);
 
-	// check if the target path matches out regex filter 
+	// check if the target path matches out regex filter
 	if (true)
 	{
 		// write output to file
 		std::wstring sToWrite = std::wstring(L"") + Q(tObjectEntry.Name) + L"," +
-			Q(sCreationTime) + L"," + Q(sModifiedTime) + L"," + 
+			Q(sCreationTime) + L"," + Q(sModifiedTime) + L"," +
 			Q(sSize) + L"," + Q(sAttributes) + L"," + Q(sHash) + L"," + L"\r\n";
 		if (WriteToFile(sToWrite, hReportFile) == 0)
 		{

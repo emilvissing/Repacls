@@ -14,21 +14,21 @@ OperationBackupSecurity::OperationBackupSecurity(std::queue<std::wstring> & oArg
 		FILE_SHARE_WRITE | FILE_SHARE_READ, nullptr, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
 
 	// see if names could be resolved
-	if (hFile == INVALID_HANDLE_VALUE)
-	{
-		// complain
+    if (hFile == INVALID_HANDLE_VALUE)
+    {
+        // complain
 		wprintf(L"ERROR: Could not create file '%s' specified for parameter '%s'.\n", sSubArgs.at(0).c_str(), GetCommand().c_str());
 		std::exit(-1);
-	}
+    }
 
 	// write out the file type marker
 	constexpr BYTE hHeader[] = { 0xEF,0xBB,0xBF };
 	DWORD iBytes = 0;
-	if (WriteFile(hFile, &hHeader, _countof(hHeader), &iBytes, nullptr) == 0)
-	{
+    if (WriteFile(hFile, &hHeader, _countof(hHeader), &iBytes, nullptr) == 0)
+    {
 		wprintf(L"ERROR: Could not write out file type marker '%s'.\n", GetCommand().c_str());
 		std::exit(-1);
-	}
+    }
 
 	// flag this as being an ace-level action
 	AppliesToSd = true;

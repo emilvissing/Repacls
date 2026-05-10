@@ -6,8 +6,8 @@ void ObjectRegistry::GetBaseObject(std::wstring sPath)
 	const static std::map<std::wstring_view, std::pair<HKEY, std::wstring>> oRegMap = {
 	{ L"HKLM",                   { HKEY_LOCAL_MACHINE, L"MACHINE"     }},
 	{ L"HKEY_LOCAL_MACHINE",     { HKEY_LOCAL_MACHINE, L"MACHINE"     }},
-	{ L"HKU",                    { HKEY_USERS, L"MACHINE"             }},
-	{ L"HKEY_USERS",             { HKEY_USERS, L"MACHINE"             }},
+	{ L"HKU",                    { HKEY_USERS, L"USER"                }},
+	{ L"HKEY_USERS",             { HKEY_USERS, L"USER"                }},
 	{ L"HKCU",                   { HKEY_CURRENT_USER, L"CURRENT_USER" }},
 	{ L"HKEY_CURRENT_USER",      { HKEY_CURRENT_USER, L"CURRENT_USER" }},
 	{ L"HKCC",                   { HKEY_CURRENT_CONFIG, L"CONFIG"     }},
@@ -45,7 +45,7 @@ void ObjectRegistry::GetChildObjects(ObjectEntry& oEntry)
 {
 	// open handle so we can enumerate subkeys
 	HKEY hParentKey = nullptr;
-	if (RegOpenKeyEx((HKEY) oEntry.hObject, oEntry.NameExtended.c_str(), REG_OPTION_OPEN_LINK, 
+	if (RegOpenKeyEx((HKEY) oEntry.hObject, oEntry.NameExtended.c_str(), REG_OPTION_OPEN_LINK,
 		KEY_ENUMERATE_SUB_KEYS, &hParentKey) != ERROR_SUCCESS)
 	{
 		InputOutput::AddError(L"Access denied error occurred while enumerating registry key");
